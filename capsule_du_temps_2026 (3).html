@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Capsule du Temps — 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=IBM+Plex+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+/* ════════════════════════════════════════
+   PALETTE — Deep Cosmos + Electric Neon
+════════════════════════════════════════ */
+:root{
+  --bg:#030310;
+  --card:#08082A;   --card2:#0E0E38;
+  --text:#EDE6FF;   --muted:#7878B0;   --muted2:#4A4A78;
+  --violet:#9D6FFF; --violet-dim:rgba(157,111,255,.12);
+  --cyan:#22D4C8;   --cyan-dim:rgba(34,212,200,.1);
+  --gold:#F0B840;   --gold-dim:rgba(240,184,64,.1);
+  --rose:#FF4F7A;   --rose-dim:rgba(255,79,122,.1);
+  --emerald:#1EEFA0;
+  --blue:#4A9FF5;
+  --orange:#FF8C40;
+  --yellow:#FFD060;
+  --border:rgba(157,111,255,.15);
+  --border2:rgba(157,111,255,.4);
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Lora',Georgia,serif;overflow-x:hidden;cursor:none;}
+
+/* ════ AURORA CANVAS (fixed bg) ════ */
+#aurora{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+/* ════ GRID OVERLAY ════ */
+body::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:linear-gradient(rgba(157,111,255,.02) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(157,111,255,.02) 1px,transparent 1px);
+  background-size:64px 64px;}
+
+/* ════ NOISE ════ */
+body::before{content:'';position:fixed;inset:0;z-index:2;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:.012;}
+
+/* all content needs z-index above aurora */
+nav,section,#hero,.sec-div,footer,#modal-overlay,#loader,#cur,#cur-ring{position:relative;z-index:10;}
+
+/* ════ CURSOR ════ */
+#cur,#cur-ring{position:fixed;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+#cur{width:8px;height:8px;background:var(--violet);mix-blend-mode:screen;transition:width .15s,height .15s,background .15s;}
+#cur-ring{width:34px;height:34px;border:1px solid rgba(157,111,255,.5);transition:width .2s,height .2s,border-color .2s;}
+
+/* ════ RIPPLE ════ */
+.ripple{position:absolute;border-radius:50%;background:rgba(157,111,255,.18);transform:scale(0);animation:rippleOut .65s ease forwards;pointer-events:none;z-index:20;}
+@keyframes rippleOut{to{transform:scale(5);opacity:0;}}
+
+/* ════ LOADER ════ */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;transition:opacity 1s ease,visibility 1s ease;}
+#loader.gone{opacity:0;visibility:hidden;}
+.ld-rings{width:72px;height:72px;position:relative;}
+.ld-r{position:absolute;inset:0;border-radius:50%;border:1px solid transparent;}
+.ld-r1{border-top-color:var(--violet);animation:spin 1.2s linear infinite;}
+.ld-r2{inset:10px;border-right-color:var(--cyan);animation:spin .8s linear infinite reverse;}
+.ld-r3{inset:20px;border-bottom-color:var(--gold);animation:spin 1.6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ld-text{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:6px;color:var(--muted);animation:blink 1.1s ease infinite;}
+.ld-track{width:200px;height:1px;background:rgba(157,111,255,.15);}
+.ld-fill{height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan),var(--gold));background-size:200%;animation:loadfill 1.6s cubic-bezier(.4,0,.2,1) forwards,shimmer 1s linear infinite;}
+@keyframes loadfill{from{width:0;}to{width:100%;}}
+@keyframes shimmer{to{background-position:200% 0;}}
+@keyframes blink{0%,100%{opacity:.2;}50%{opacity:1;}}
+
+/* ════ NAV ════ */
+nav{position:fixed!important;top:0;left:0;right:0;z-index:1000;padding:22px 48px;display:flex;align-items:center;justify-content:space-between;transition:all .4s ease;}
+nav.scrolled{background:rgba(3,3,16,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--text);text-decoration:none;letter-spacing:.02em;}
+.nav-logo span{color:var(--violet);font-style:italic;}
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);text-decoration:none;position:relative;transition:color .25s;}
+.nav-links a::after{content:'';position:absolute;bottom:-5px;left:0;width:100%;height:1px;background:linear-gradient(90deg,var(--violet),var(--cyan));transform:scaleX(0);transform-origin:left;transition:transform .35s ease;}
+.nav-links a:hover{color:var(--violet);}
+.nav-links a:hover::after{transform:scaleX(1);}
+
+/* ════ HERO ════ */
+#hero{height:100vh;min-height:640px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+#hero-canvas{position:absolute;inset:0;z-index:3;}
+.hero-yr{position:absolute;font-family:'Cormorant Garamond',serif;font-size:clamp(150px,30vw,440px);font-weight:700;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(157,111,255,.06);letter-spacing:-.06em;top:50%;left:50%;transform:translate(-50%,-50%);user-select:none;pointer-events:none;animation:yrPulse 6s ease-in-out infinite;z-index:4;}
+@keyframes yrPulse{0%,100%{-webkit-text-stroke-color:rgba(157,111,255,.04);}50%{-webkit-text-stroke-color:rgba(157,111,255,.13);}}
+.hero-inner{position:relative;z-index:5;text-align:center;padding:0 32px;}
+.h-title{font-family:'Cormorant Garamond',serif;font-size:clamp(56px,12vw,145px);font-weight:300;line-height:.9;letter-spacing:-.03em;opacity:0;animation:fadeUp .9s ease 1.7s forwards,glitch 9s ease-in-out 4s infinite;}
+.h-title em{font-style:italic;color:var(--violet);}
+@keyframes glitch{0%,93%,100%{transform:none;text-shadow:none;}94%{transform:translate(-3px,0);text-shadow:3px 0 var(--cyan),-3px 0 var(--rose);}95%{transform:translate(3px,0);text-shadow:-3px 0 var(--cyan),3px 0 var(--rose);}97%{transform:translate(-1px,1px);}98%{transform:translate(2px,-1px);text-shadow:1px 0 var(--violet);}99%{transform:none;}}
+.h-tag{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:7px;text-transform:uppercase;color:var(--cyan);margin-bottom:32px;opacity:0;animation:fadeUp .8s ease 1.5s forwards;}
+.h-sub{font-family:'IBM Plex Mono',monospace;font-size:clamp(12px,1.8vw,16px);color:var(--cyan);letter-spacing:4px;margin-top:22px;margin-bottom:44px;opacity:0;animation:fadeUp .8s ease 1.9s forwards;}
+.h-div{width:80px;height:1px;margin:0 auto 26px;background:linear-gradient(90deg,transparent,var(--violet),transparent);opacity:0;animation:fadeIn .8s ease 2.1s forwards;}
+.h-authors{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);opacity:0;animation:fadeUp .8s ease 2.3s forwards;}
+.scroll-cue{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;animation:fadeIn 1s ease 3s forwards;z-index:5;}
+.scroll-cue span{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--muted);}
+.scroll-line{width:1px;height:48px;background:linear-gradient(180deg,var(--violet),transparent);animation:scrollLine 2s ease-in-out infinite;}
+@keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top;}49%{transform:scaleY(1);transform-origin:top;}50%{transform:scaleY(1);transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
+#hero::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 30%,rgba(3,3,16,.7) 100%);z-index:4;pointer-events:none;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* ════ LAYOUT ════ */
+.wrap{max-width:1200px;margin:0 auto;padding:0 44px;}
+.wide{max-width:1500px;margin:0 auto;padding:0 52px;}
+.sec{padding:130px 0;}
+.sec-div{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);}
+.s-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:6px;text-transform:uppercase;color:var(--cyan);margin-bottom:18px;display:flex;align-items:center;gap:12px;}
+.s-tag::before{content:'';width:24px;height:1px;background:var(--cyan);flex-shrink:0;}
+.s-title{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,7.5vw,90px);font-weight:300;line-height:.92;letter-spacing:-.025em;margin-bottom:52px;}
+.s-title em{font-style:italic;color:var(--violet);}
+.s-title-xl{font-family:'Cormorant Garamond',serif;font-size:clamp(66px,11.5vw,158px);font-weight:300;line-height:.87;letter-spacing:-.04em;margin-bottom:52px;}
+.s-title-xl em{font-style:italic;color:var(--violet);}
+.s-title-xl span{display:block;}
+
+/* ════ REVEAL ════ */
+.rev{opacity:0;transform:translateY(40px);transition:opacity .85s cubic-bezier(.4,0,.2,1),transform .85s cubic-bezier(.4,0,.2,1);}
+.rev.in{opacity:1;transform:translateY(0);}
+
+/* ════ INTRO ════ */
+#intro{background:linear-gradient(180deg,var(--bg) 0%,#050520 100%);}
+.count-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--border);margin:88px 0;}
+.cnt{background:var(--card);padding:48px 36px;text-align:center;position:relative;overflow:hidden;transition:background .3s;cursor:default;}
+.cnt::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 120%,var(--violet-dim),transparent 65%);opacity:0;transition:opacity .4s;}
+.cnt::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--violet),transparent);transform:scaleX(0);transform-origin:center;transition:transform .5s ease;}
+.cnt:hover{background:var(--card2);}
+.cnt:hover::before,.cnt:hover::after{opacity:1;transform:scaleX(1);}
+.cnt-num{font-family:'Cormorant Garamond',serif;font-size:72px;font-weight:300;line-height:1;background:linear-gradient(135deg,var(--violet),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;transition:transform .35s cubic-bezier(.34,1.56,.64,1);}
+.cnt:hover .cnt-num{transform:scale(1.07);}
+.cnt-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:10px;}
+.intro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1px;background:var(--border);}
+.i-card{background:var(--card);padding:56px 44px;position:relative;overflow:hidden;opacity:0;transform:translateY(44px);transition:opacity .65s ease,transform .65s ease,background .3s;}
+.i-card.in{opacity:1;transform:translateY(0);}
+.i-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--violet),var(--cyan));transform:scaleX(0);transform-origin:left;transition:transform .5s ease;}
+.i-card::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(157,111,255,.06),transparent 65%);opacity:0;transition:opacity .35s;}
+.i-card:hover{background:var(--card2);}
+.i-card:hover::before{transform:scaleX(1);}
+.i-card:hover::after{opacity:1;}
+.i-card-n{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--violet);margin-bottom:24px;display:flex;align-items:center;gap:8px;}
+.i-card-n::before{content:'';width:14px;height:1px;background:var(--violet);}
+.i-card-t{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;margin-bottom:20px;line-height:1.08;}
+.i-card-b{font-size:18px;line-height:1.82;color:var(--muted);}
+
+/* ════ ARTIFACTS ════ */
+#artifacts{padding:130px 0;background:linear-gradient(180deg,var(--bg) 0%,#060625 50%,var(--bg) 100%);position:relative;}
+#artifacts::before{content:'11';position:absolute;right:-60px;top:60px;font-family:'Cormorant Garamond',serif;font-size:clamp(220px,38vw,560px);font-weight:700;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(157,111,255,.04);pointer-events:none;user-select:none;letter-spacing:-.05em;}
+.hint{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--muted2);margin-top:-36px;margin-bottom:0;}
+.art-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1px;background:var(--border);margin-top:64px;}
+
+.a-card{
+  background:var(--card);position:relative;overflow:hidden;
+  cursor:pointer;padding:44px 38px;min-height:290px;
+  --cc:var(--violet);--ccr:157,111,255;
+  transition:background .3s,box-shadow .35s,transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.a-card:hover{background:var(--card2);box-shadow:0 0 60px rgba(var(--ccr),.14) inset,0 28px 80px rgba(0,0,0,.6);transform:translateY(-4px);}
+.a-card.personal{border-top:2px solid var(--cc);}
+
+/* bottom bar */
+.a-card::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--cc);transform:scaleX(0);transform-origin:left;transition:transform .55s cubic-bezier(.4,0,.2,1);}
+.a-card:hover::after{transform:scaleX(1);}
+/* shimmer */
+.a-card::before{content:'';position:absolute;top:0;left:-130%;width:50%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.04),transparent);transition:left .6s ease;z-index:2;pointer-events:none;}
+.a-card:hover::before{left:170%;}
+
+/* click hint */
+.a-click-hint{
+  position:absolute;bottom:20px;right:24px;
+  font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(var(--ccr),.4);transition:opacity .3s,color .3s;
+  display:flex;align-items:center;gap:6px;
+}
+.a-click-hint::before{content:'';width:18px;height:1px;background:rgba(var(--ccr),.4);}
+.a-card:hover .a-click-hint{opacity:1;color:rgba(var(--ccr),.8);}
+
+.a-num{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--cc);margin-bottom:22px;display:flex;align-items:center;gap:8px;}
+.a-num::before{content:'';width:12px;height:1px;background:var(--cc);}
+.a-icon{font-size:52px;display:block;margin-bottom:20px;filter:drop-shadow(0 0 14px var(--cc));transition:transform .45s cubic-bezier(.34,1.56,.64,1),filter .3s;}
+.a-card:hover .a-icon{transform:scale(1.2) translateY(-6px);filter:drop-shadow(0 0 28px var(--cc));}
+.a-dim{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;border:1px solid rgba(var(--ccr),.35);color:var(--cc);padding:4px 10px;display:inline-block;margin-bottom:16px;background:rgba(var(--ccr),.06);}
+.a-name{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;line-height:1.1;}
+.a-desc{font-size:13.5px;line-height:1.68;color:var(--muted);margin-top:12px;}
+
+/* ════ MODAL ════ */
+#modal-overlay{
+  position:fixed;inset:0;z-index:8000;
+  background:rgba(3,3,16,.85);backdrop-filter:blur(22px);
+  display:flex;align-items:center;justify-content:center;
+  padding:40px 24px;
+  opacity:0;visibility:hidden;
+  transition:opacity .4s ease,visibility .4s ease;
+}
+#modal-overlay.open{opacity:1;visibility:visible;}
+
+#modal{
+  background:var(--card);
+  border:1px solid var(--modal-border,var(--border));
+  max-width:740px;width:100%;max-height:88vh;
+  overflow-y:auto;position:relative;
+  box-shadow:0 0 100px var(--modal-glow,rgba(157,111,255,.2)),0 40px 120px rgba(0,0,0,.8);
+  transform:scale(.88) translateY(30px);
+  transition:transform .45s cubic-bezier(.34,1.56,.64,1);
+  scrollbar-width:thin;scrollbar-color:var(--modal-cc,var(--violet)) transparent;
+}
+#modal-overlay.open #modal{transform:scale(1) translateY(0);}
+#modal::-webkit-scrollbar{width:3px;}
+#modal::-webkit-scrollbar-thumb{background:var(--modal-cc,var(--violet));border-radius:2px;}
+
+/* modal top bar */
+.m-bar{height:3px;background:linear-gradient(90deg,var(--modal-cc,var(--violet)),var(--cyan));}
+.m-body{padding:52px 56px 60px;}
+
+#modal-close{
+  position:sticky;top:16px;float:right;margin-bottom:-40px;margin-right:0;
+  width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--modal-border,var(--border));
+  background:var(--card2);
+  color:var(--muted);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;line-height:1;
+  transition:background .2s,color .2s,border-color .2s,transform .2s;
+  z-index:10;
+  font-family:'IBM Plex Mono',monospace;
+}
+#modal-close:hover{background:var(--modal-cc,var(--violet));color:var(--bg);border-color:transparent;transform:rotate(90deg) scale(1.05);}
+
+.m-num{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:5px;color:var(--modal-cc,var(--violet));margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.m-num::before{content:'';width:20px;height:1px;background:var(--modal-cc,var(--violet));}
+.m-icon{font-size:72px;display:block;filter:drop-shadow(0 0 24px var(--modal-cc,var(--violet)));margin-bottom:24px;transition:transform .3s;}
+.m-icon:hover{transform:scale(1.08);}
+.m-dim{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;border:1px solid rgba(var(--modal-ccr,157,111,255),.35);color:var(--modal-cc,var(--violet));padding:5px 12px;display:inline-block;margin-bottom:20px;background:rgba(var(--modal-ccr,157,111,255),.07);}
+.m-name{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,5vw,56px);font-weight:300;line-height:.95;margin-bottom:40px;letter-spacing:-.02em;}
+.m-name em{font-style:italic;color:var(--modal-cc,var(--violet));}
+.m-divider{width:100%;height:1px;background:linear-gradient(90deg,var(--modal-cc,var(--violet)),transparent);margin:28px 0;opacity:.3;}
+.m-section{margin-bottom:28px;}
+.m-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--modal-cc,var(--violet));margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+.m-label::before{content:'';width:16px;height:1px;background:var(--modal-cc,var(--violet));}
+.m-text{font-size:16px;line-height:1.82;color:var(--muted);}
+.m-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.m-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:5px 12px;background:rgba(var(--modal-ccr,157,111,255),.1);color:var(--modal-cc,var(--violet));border:1px solid rgba(var(--modal-ccr,157,111,255),.25);border-radius:2px;transition:background .2s;}
+.m-tag:hover{background:rgba(var(--modal-ccr,157,111,255),.22);}
+
+/* modal entrance animation */
+@keyframes modalIn{from{opacity:0;transform:scale(.85) translateY(40px);}to{opacity:1;transform:scale(1) translateY(0);}}
+
+/* ════ CONCLUSIONS ════ */
+#conclusions{border-top:1px solid var(--border);padding:130px 0;background:linear-gradient(180deg,var(--bg) 0%,#050520 100%);}
+.con-list{margin-top:72px;}
+.con-block{display:grid;grid-template-columns:100px 1fr;gap:56px;padding:72px 0;border-bottom:1px solid var(--border);}
+.con-n{font-family:'Cormorant Garamond',serif;font-size:110px;font-weight:300;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(157,111,255,.13);transition:-webkit-text-stroke-color .5s;}
+.con-block:hover .con-n{-webkit-text-stroke-color:rgba(157,111,255,.35);}
+.con-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--cyan);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.con-label::before{content:'';width:18px;height:1px;background:var(--cyan);}
+.con-title{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,3.5vw,44px);font-weight:400;margin-bottom:28px;line-height:1.06;}
+.con-body{font-size:16.5px;line-height:1.88;color:var(--muted);max-width:700px;}
+.con-body strong{color:var(--text);}
+.con-line{width:0;height:1px;background:linear-gradient(90deg,var(--violet),var(--cyan));margin-bottom:28px;transition:width 1.4s cubic-bezier(.4,0,.2,1);}
+.con-block.in .con-line{width:120px;}
+
+/* ════ FOOTER ════ */
+footer{text-align:center;padding:90px 32px;border-top:1px solid var(--border);}
+footer::before{content:'';display:block;width:300px;height:1px;background:linear-gradient(90deg,transparent,var(--violet),transparent);margin:0 auto 90px;}
+.ft-logo{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:300;margin-bottom:10px;}
+.ft-logo span{font-style:italic;background:linear-gradient(135deg,var(--violet),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.ft-sub{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--muted);margin-bottom:6px;}
+.ft-line{width:1px;height:44px;background:var(--border);margin:28px auto;}
+.ft-copy{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--muted2);}
+
+/* scrollbar global */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--violet);border-radius:2px;}
+
+@media(max-width:900px){
+  nav{padding:18px 24px;}.nav-links{display:none;}
+  .wrap,.wide{padding:0 24px;}
+  .con-block{grid-template-columns:1fr;gap:10px;}.con-n{font-size:52px;}
+  .art-grid{grid-template-columns:1fr;}
+  #artifacts::before{display:none;}
+  .m-body{padding:32px 28px 44px;}
+  .m-name{font-size:32px;}
+}
+</style>
+</head>
+<body>
+
+<!-- aurora bg canvas -->
+<canvas id="aurora"></canvas>
+
+<!-- loader -->
+<div id="loader">
+  <div class="ld-rings">
+    <div class="ld-r ld-r1"></div>
+    <div class="ld-r ld-r2"></div>
+    <div class="ld-r ld-r3"></div>
+  </div>
+  <div class="ld-text">OUVERTURE DE LA CAPSULE…</div>
+  <div class="ld-track"><div class="ld-fill"></div></div>
+</div>
+
+<!-- cursor -->
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- modal -->
+<div id="modal-overlay" role="dialog" aria-modal="true">
+  <div id="modal">
+    <div class="m-bar"></div>
+    <div class="m-body">
+      <button id="modal-close" aria-label="Fermer">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- nav -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">Capsule <span>2026</span></a>
+  <ul class="nav-links">
+    <li><a href="#intro">Introduction</a></li>
+    <li><a href="#artifacts">Artefacts</a></li>
+    <li><a href="#conclusions">Conclusions</a></li>
+  </ul>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <canvas id="hero-canvas" style="position:absolute;inset:0;z-index:3;"></canvas>
+  <div class="hero-yr">2026</div>
+  <div class="hero-inner">
+    <div class="h-tag">HSP3U/C — Anthropologie Sommatif</div>
+    <h1 class="h-title">La Capsule<br><em>du Temps</em></h1>
+    <div class="h-sub">Ontario · 2026 · Culture Adolescente</div>
+    <div class="h-div"></div>
+    <div class="h-authors">Jackson &amp; Caelan McNamara</div>
+  </div>
+  <div class="scroll-cue">
+    <span>Défiler</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="sec-div"></div>
+
+<!-- ═══ INTRO ═══ -->
+<section id="intro" class="sec">
+  <div class="wrap">
+    <div class="s-tag rev">Introduction</div>
+    <h2 class="s-title rev" style="transition-delay:.1s">Comprendre une<br><em>génération</em></h2>
+    <div class="count-row rev" style="transition-delay:.25s">
+      <div class="cnt"><div class="cnt-num" data-target="11">0</div><div class="cnt-label">Artefacts</div></div>
+      <div class="cnt"><div class="cnt-num" data-target="10">0</div><div class="cnt-label">Dimensions culturelles</div></div>
+      <div class="cnt"><div class="cnt-num" data-target="2026" data-year="1">2022</div><div class="cnt-label">Année documentée</div></div>
+      <div class="cnt"><div class="cnt-num" data-target="2125" data-year="1">2121</div><div class="cnt-label">Public futur visé</div></div>
+    </div>
+    <div class="intro-grid">
+      <div class="i-card" data-d="0">
+        <div class="i-card-n">01 — Définition</div>
+        <div class="i-card-t">Qu'est-ce qu'une capsule temporelle?</div>
+        <div class="i-card-b">Une collection d'artefacts qui documente la vie d'une culture à un moment précis, afin que les générations futures puissent la comprendre dans toute sa complexité.</div>
+      </div>
+      <div class="i-card" data-d="130">
+        <div class="i-card-n">02 — Destinataire</div>
+        <div class="i-card-t">À qui est-elle destinée?</div>
+        <div class="i-card-b">Aux anthropologues de 2125 — pour leur faire comprendre que les adolescents de 2026 vivent le paradoxe d'avoir les meilleures opportunités de l'histoire, dans un monde chargé de chaos.</div>
+      </div>
+      <div class="i-card" data-d="260">
+        <div class="i-card-n">03 — Contexte</div>
+        <div class="i-card-t">Quel est le contexte étudié?</div>
+        <div class="i-card-b">Les adolescents de l'Ontario en 2026 — une génération connectée, créative, mais sous pression constante, naviguant entre monde numérique et réel sans pouvoir les séparer.</div>
+      </div>
+      <div class="i-card" data-d="390">
+        <div class="i-card-n">04 — Concept central</div>
+        <div class="i-card-t">L'identité comme fil conducteur</div>
+        <div class="i-card-b">L'identité est le concept anthropologique central — c'est à travers nos identités uniques que nous naviguons la tension fondamentale entre le réel et le numérique.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="sec-div"></div>
+
+<!-- ═══ ARTIFACTS ═══ -->
+<section id="artifacts">
+  <div class="wide">
+    <div class="s-tag rev">Collection</div>
+    <h2 class="s-title-xl rev" style="transition-delay:.1s">
+      <span>Les <em>11 artefacts</em></span>
+      <span>de la capsule</span>
+    </h2>
+    <p class="hint rev" style="transition-delay:.2s">Cliquez sur chaque artefact pour l'analyse complète →</p>
+    <div class="art-grid" id="art-grid"></div>
+  </div>
+</section>
+
+<div class="sec-div"></div>
+
+<!-- ═══ CONCLUSIONS ═══ -->
+<section id="conclusions">
+  <div class="wrap">
+    <div class="s-tag rev">Synthèse</div>
+    <h2 class="s-title rev" style="transition-delay:.1s">Trois <em>conclusions</em></h2>
+    <div class="con-list">
+      <div class="con-block rev">
+        <div class="con-n">01</div>
+        <div>
+          <div class="con-line"></div>
+          <div class="con-label">Culture Adolescente Aujourd'hui</div>
+          <div class="con-title">Une génération prise entre deux mondes</div>
+          <div class="con-body">L'ensemble de cette capsule révèle que la vie des adolescents en 2026 est marquée par un paradoxe fondamental: un accès sans précédent à la technologie et à l'information, mais cette abondance engendre du stress, de l'anxiété et une surcharge constante.<br><br><strong>Le profil Instagram ou TikTok</strong> (artefact #2) montre que l'identité est construite de façon performative en ligne. <strong>La conversation de groupe</strong> (artefact #3) confirme que les liens sociaux se tissent désormais via des écrans.</div>
+        </div>
+      </div>
+      <div class="con-block rev" style="transition-delay:.12s">
+        <div class="con-n">02</div>
+        <div>
+          <div class="con-line"></div>
+          <div class="con-label">Valeurs, Normes et Pressions</div>
+          <div class="con-title">Des pressions qui façonnent chaque journée</div>
+          <div class="con-body">Les artefacts révèlent plusieurs pressions sociales majeures. <strong>La pression académique</strong> est visible à travers le relevé de notes (artefact #5), symbolisant le pouvoir du système scolaire sur l'estime de soi.<br><br><strong>La boisson énergisante</strong> (artefact #8) illustre la pression de consommation. <strong>L'horaire scolaire</strong> (artefact #1) renforce que la productivité est une valeur imposée dès l'enfance.</div>
+        </div>
+      </div>
+      <div class="con-block rev" style="transition-delay:.24s">
+        <div class="con-n">03</div>
+        <div>
+          <div class="con-line"></div>
+          <div class="con-label">Limites et Interprétation</div>
+          <div class="con-title">Le contexte culturel, essentiel à toute analyse</div>
+          <div class="con-body">Des anthropologues de 2125 pourraient mal interpréter certains artefacts. <strong>Une collection de mèmes</strong> (artefact #7) pourrait sembler absurde, alors qu'elle représente un langage de cohésion sociale.<br><br><strong>Les écouteurs sans fil</strong> (artefact #6) pourraient être vus comme un simple outil, alors qu'ils représentent un retrait intentionnel pour gérer les émotions. C'est pourquoi le relativisme culturel est fondamental.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="ft-logo">La Capsule <span>2026</span></div>
+  <div class="ft-sub">Ontario · Canada · Culture Adolescente</div>
+  <div class="ft-sub">Jackson &amp; Caelan McNamara — HSP3U/C</div>
+  <div class="ft-line"></div>
+  <div class="ft-copy">ANTHROPOLOGIE SOMMATIF · PLANIFICATION CAPSULE TEMPORELLE</div>
+</footer>
+
+<script>
+/* ════════════════════════════════════
+   DATA
+════════════════════════════════════ */
+const ARTS=[
+  {n:"01",dim:"Vie quotidienne & routines",name:"Horaire Scolaire",icon:"📅",cc:"#4A9FF5",ccr:"74,159,245",
+   desc:"Un horaire numérique ou imprimé montrant tous les cours, les heures et les périodes de la journée scolaire.",
+   ctx:"Les adolescents l'utilisent quotidiennement pour organiser leur journée et naviguer entre les classes.",
+   rev:"La vie des adolescents est fragmentée et contrôlée par des horaires rigides — le temps est entièrement compartimenté entre les matières.",
+   concepts:["Culture","Normes sociales","Pouvoir"],
+   fut:"La structure de la journée était entièrement dictée par l'école, et gérer le temps était un stress majeur pour les adolescents de 2026."},
+  {n:"02",dim:"Identité & expression de soi",name:"Profil Instagram / TikTok",icon:"📱",cc:"#FF4F7A",ccr:"255,79,122",
+   desc:"Page de profil numérique montrant une photo de profil, une bio et une galerie de publications curées.",
+   ctx:"Les adolescents partagent une version curée d'eux-mêmes et interagissent avec leurs amis en ligne.",
+   rev:"L'identité adolescente est construite de manière stratégique et performative. La présence en ligne est un élément central de qui on est.",
+   concepts:["Identité","Culture","Artefact","Relativisme culturel"],
+   fut:"L'identité des ados était façonnée par les réseaux sociaux — la ligne entre vrai soi et soi performatif était floue."},
+  {n:"03",dim:"Relations & groupes sociaux",name:"Conversation de Groupe",icon:"💬",cc:"#1EEFA0",ccr:"30,239,160",
+   desc:"Capture d'écran d'un groupe de discussion montrant messages, blagues, plans et conversations quotidiennes.",
+   ctx:"Les adolescents utilisent ces conversations constamment pour communiquer, partager des mèmes et maintenir leurs amitiés.",
+   rev:"Les liens sociaux dépendent énormément de la communication numérique — les groupes ont leurs propres codes et langages.",
+   concepts:["Culture","Relations sociales","Identité","Artefact"],
+   fut:"Les amitiés de 2026 se construisaient et se maintenaient principalement via la communication digitale et ses codes propres."},
+  {n:"04",dim:"Valeurs, croyances & attitudes",name:"Journal Intime",icon:"📔",cc:"#F0B840",ccr:"240,184,64",
+   desc:"Un carnet physique contenant des entrées manuscrites où un adolescent exprime ses pensées et réflexions.",
+   ctx:"Les adolescents écrivent régulièrement pour traiter leurs émotions, réfléchir à leurs valeurs et documenter leurs préoccupations.",
+   rev:"Malgré la vie numérique intense, beaucoup cherchent encore des espaces privés pour exprimer leurs valeurs authentiques.",
+   concepts:["Valeurs culturelles","Identité","Relativisme culturel"],
+   fut:"Les adolescents avaient une vie intérieure riche — l'écriture servait à donner sens à leurs croyances et préoccupations sociales."},
+  {n:"05",dim:"Pouvoir, règles & attentes",name:"Relevé de Notes",icon:"📊",cc:"#FF8C40",ccr:"255,140,64",
+   desc:"Document officiel montrant les notes et résultats académiques, avec commentaires et note du professeur.",
+   ctx:"Les adolescents reçoivent ces documents régulièrement et les partagent avec leurs parents — ils influencent leurs choix futurs.",
+   rev:"Le système académique exerce un pouvoir énorme sur la vie adolescente. La performance scolaire est liée aux attentes institutionnelles et parentales.",
+   concepts:["Pouvoir","Normes sociales","Culture","Attentes"],
+   fut:"Les adolescents vivaient sous une pression académique constante — l'éducation était un système de mesure de leur valeur."},
+  {n:"06",dim:"Technologie & médias",name:"Écouteurs Sans Fil",icon:"🎧",cc:"#9D6FFF",ccr:"157,111,255",
+   desc:"Écouteurs Bluetooth connectés à un téléphone pour écouter musique, vidéos ou parler en appel.",
+   ctx:"Utilisés à l'école, dans le bus, au gym ou à la maison pour écouter de la musique ou ignorer le bruit ambiant.",
+   rev:"Les adolescents cherchent constamment un espace personnel même entourés d'autres — musique et médias numériques font partie de leur quotidien.",
+   concepts:["Culture","Technologie","Identité","Artefact"],
+   fut:"Les adolescents vivaient constamment connectés — ils utilisaient la musique et les médias pour gérer leurs émotions et leur environnement."},
+  {n:"07",dim:"Loisirs & divertissement",name:"Collection de Mèmes",icon:"😂",cc:"#FFD060",ccr:"255,208,96",
+   desc:"Images, vidéos ou phrases humoristiques partagées sur Internet, modifiées pour créer blagues et références culturelles.",
+   ctx:"Partagés sur toutes les plateformes, les mèmes créent un langage partagé et des blagues internes entre groupes de pairs.",
+   rev:"L'humour Internet est devenu une forme importante de communication sociale avec ses propres codes culturels.",
+   concepts:["Culture","Relations sociales","Identité","Langage culturel"],
+   fut:"Les adolescents communiquaient souvent par l'humour numérique — les mèmes créaient un sentiment d'appartenance dans les groupes sociaux."},
+  {n:"08",dim:"Économie & consommation",name:"Boisson Énergisante",icon:"🥤",cc:"#22D4C8",ccr:"34,212,200",
+   desc:"Canettes colorées (Red Bull, Monster) contenant caféine et stimulants, très populaires chez les jeunes.",
+   ctx:"Consommées pendant l'école, le sport, les jeux vidéo pour rester éveillé et concentré.",
+   rev:"Plusieurs adolescents vivent un rythme rapide et stressant — les produits commerciaux sont utilisés pour maintenir leur énergie.",
+   concepts:["Consommation","Culture","Pouvoir économique","Normes sociales"],
+   fut:"Les adolescents étaient fortement influencés par le marketing des grandes marques — la fatigue et le stress faisaient partie du quotidien."},
+  {n:"09",dim:"Changement, conflit & tension",name:"Notification d'Actualité",icon:"📰",cc:"#8898C0",ccr:"136,152,192",
+   desc:"Alerte numérique sur un téléphone concernant une guerre, le changement climatique ou un débat social.",
+   ctx:"Les adolescents voient ces notifications constamment sur leurs réseaux — souvent plusieurs fois par jour.",
+   rev:"Les adolescents grandissent dans un environnement rempli d'informations négatives, exposés très jeunes aux conflits mondiaux.",
+   concepts:["Conflit social","Culture","Pouvoir","Médias"],
+   fut:"Les adolescents de 2026 vivaient en période d'incertitude et étaient constamment exposés aux crises mondiales via les médias numériques."},
+  {n:"10a",dim:"Artefact personnel — Jackson",name:"Appareil Photo",icon:"📷",cc:"#22D4C8",ccr:"34,212,200",isP:true,
+   desc:"Caméra numérique utilisée pour capturer des images fixes et des vidéos avec différents objectifs.",
+   ctx:"Jackson l'utilise régulièrement pour photographier et filmer des moments, des paysages et des histoires personnelles.",
+   rev:"Les adolescents de 2026 utilisent la créativité et les outils technologiques pour se découvrir. La photographie est un moyen d'exprimer son identité.",
+   concepts:["Identité","Créativité","Culture","Expression de soi"],
+   fut:"Les adolescents utilisaient les arts et la technologie comme outils fondamentaux de découverte de soi — les passions créatives formaient l'identité."},
+  {n:"10b",dim:"Artefact personnel — Caelan",name:"Guitare Électrique",icon:"🎸",cc:"#F0B840",ccr:"240,184,64",isP:true,
+   desc:"Instrument électrique composé de cordes, de micros et d'un amplificateur pour produire différents sons musicaux.",
+   ctx:"Caelan utilise la guitare pendant son temps libre pour apprendre des chansons, pratiquer et exprimer ses émotions.",
+   rev:"La musique est une façon importante pour les adolescents d'exprimer leur personnalité et de gérer leurs émotions dans une période de changements.",
+   concepts:["Identité","Culture","Expression de soi","Artefact"],
+   fut:"Les adolescents de 2026 utilisaient la musique non seulement comme divertissement, mais aussi comme moyen de découverte identitaire."}
+];
+
+/* ════════════════════════════════════
+   BUILD ARTIFACT CARDS
+════════════════════════════════════ */
+const gridEl=document.getElementById('art-grid');
+ARTS.forEach((a,i)=>{
+  const c=document.createElement('div');
+  c.className='a-card'+(a.isP?' personal':'');
+  c.style.cssText=`--cc:${a.cc};--ccr:${a.ccr};`;
+  c.dataset.idx=i;
+  c.innerHTML=`
+    <div class="a-num">Artefact ${a.n}</div>
+    <span class="a-icon">${a.icon}</span>
+    <div class="a-dim">${a.dim}</div>
+    <div class="a-name">${a.name}</div>
+    <div class="a-desc">${a.desc}</div>
+    <div class="a-click-hint">Cliquer pour analyse</div>`;
+  gridEl.appendChild(c);
+});
+
+/* ════════════════════════════════════
+   MODAL SYSTEM
+════════════════════════════════════ */
+const overlay=document.getElementById('modal-overlay');
+const modal=document.getElementById('modal');
+const mContent=document.getElementById('modal-content');
+const mClose=document.getElementById('modal-close');
+
+function openModal(idx){
+  const a=ARTS[idx];
+  // apply artifact color to modal
+  modal.style.setProperty('--modal-cc',a.cc);
+  modal.style.setProperty('--modal-ccr',a.ccr);
+  modal.style.setProperty('--modal-border',`rgba(${a.ccr},.3)`);
+  modal.style.setProperty('--modal-glow',`rgba(${a.ccr},.18)`);
+
+  mContent.innerHTML=`
+    <div class="m-num">Artefact ${a.n}</div>
+    <span class="m-icon">${a.icon}</span>
+    <div class="m-dim">${a.dim}</div>
+    <div class="m-name">${a.name.split(' ').map((w,i)=>i===0?`<em>${w}</em>`:w).join(' ')}</div>
+    <div class="m-divider"></div>
+    <div class="m-section">
+      <div class="m-label">Description</div>
+      <div class="m-text">${a.desc}</div>
+    </div>
+    <div class="m-section">
+      <div class="m-label">Contexte d'utilisation</div>
+      <div class="m-text">${a.ctx}</div>
+    </div>
+    <div class="m-divider"></div>
+    <div class="m-section">
+      <div class="m-label">Ce que révèle cet artefact</div>
+      <div class="m-text">${a.rev}</div>
+    </div>
+    <div class="m-section">
+      <div class="m-label">Concepts anthropologiques</div>
+      <div class="m-tags">${a.concepts.map(t=>`<span class="m-tag">${t}</span>`).join('')}</div>
+    </div>
+    <div class="m-divider"></div>
+    <div class="m-section">
+      <div class="m-label">Ce qu'un anthropologue de 2125 apprendrait</div>
+      <div class="m-text">${a.fut}</div>
+    </div>`;
+
+  modal.scrollTop=0;
+  overlay.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  overlay.classList.remove('open');
+  document.body.style.overflow='';
+}
+
+mClose.addEventListener('click',closeModal);
+overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+document.querySelectorAll('.a-card').forEach(card=>{
+  card.addEventListener('click',()=>openModal(+card.dataset.idx));
+});
+
+/* ════════════════════════════════════
+   AURORA BACKGROUND
+════════════════════════════════════ */
+(function(){
+  const cv=document.getElementById('aurora');
+  const cx=cv.getContext('2d');
+  let W,H;
+  const resize=()=>{W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;};
+
+  // Blob definitions: [baseX, baseY, radius fraction, [r,g,b], speed, phase]
+  const blobs=[
+    {bx:.15,by:.25,rf:.45,col:[120,80,255],sp:.00018,ph:0},
+    {bx:.75,by:.65,rf:.5, col:[20,200,210],sp:.00014,ph:2.1},
+    {bx:.5, by:.85,rf:.35,col:[200,80,255],sp:.00022,ph:4.2},
+    {bx:.85,by:.15,rf:.38,col:[40,230,170],sp:.00019,ph:1.05},
+    {bx:.25,by:.7, rf:.3, col:[255,130,50],sp:.00016,ph:3.14},
+    {bx:.6, by:.3, rf:.32,col:[80,120,255],sp:.0002, ph:5.0},
+  ];
+  let t=0;
+
+  function frame(){
+    t+=1;
+    cx.clearRect(0,0,W,H);
+    cx.globalCompositeOperation='source-over';
+
+    blobs.forEach(b=>{
+      b.ph+=b.sp*60;
+      const bx=(b.bx+Math.cos(b.ph)*.14)*W;
+      const by=(b.by+Math.sin(b.ph*.73)*.09)*H;
+      const r=b.rf*Math.min(W,H);
+      const g=cx.createRadialGradient(bx,by,0,bx,by,r);
+      const[R,G,B]=b.col;
+      g.addColorStop(0,`rgba(${R},${G},${B},0.055)`);
+      g.addColorStop(.5,`rgba(${R},${G},${B},0.022)`);
+      g.addColorStop(1,`rgba(${R},${G},${B},0)`);
+      cx.globalCompositeOperation='screen';
+      cx.fillStyle=g;
+      cx.fillRect(0,0,W,H);
+    });
+
+    // slow rotating chromatic ring
+    const cx0=W*.5,cy0=H*.45;
+    const rr=Math.min(W,H)*.6;
+    cx.globalCompositeOperation='screen';
+    const sweep=t*.0004;
+    const rg=cx.createConicalGradient?null:null;// fallback to arc
+    cx.save();
+    cx.translate(cx0,cy0);
+    cx.rotate(sweep);
+    const ring=cx.createLinearGradient(-rr,-rr,rr,rr);
+    ring.addColorStop(0,'rgba(157,111,255,.01)');
+    ring.addColorStop(.33,'rgba(34,212,200,.015)');
+    ring.addColorStop(.66,'rgba(240,184,64,.01)');
+    ring.addColorStop(1,'rgba(157,111,255,.01)');
+    cx.fillStyle=ring;
+    cx.fillRect(-W,-H,W*2,H*2);
+    cx.restore();
+
+    cx.globalAlpha=1;
+    cx.globalCompositeOperation='source-over';
+    requestAnimationFrame(frame);
+  }
+  resize();frame();
+  window.addEventListener('resize',resize);
+})();
+
+/* ════════════════════════════════════
+   HERO PARTICLES
+════════════════════════════════════ */
+(function(){
+  const cv=document.getElementById('hero-canvas');
+  const cx=cv.getContext('2d');
+  let W,H,parts=[],mouse={x:-999,y:-999};
+  const resize=()=>{W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight;};
+  const palette=['#9D6FFF','#22D4C8','#F0B840','#FF4F7A','#4A9FF5'];
+  class P{
+    constructor(){this.reset(true);}
+    reset(init){
+      this.x=Math.random()*W;this.y=init?Math.random()*H:H+4;
+      this.r=Math.random()*.7+.2;this.vx=(Math.random()-.5)*.3;
+      this.vy=-(Math.random()*.38+.06);this.a=Math.random()*.5+.08;
+      this.c=palette[Math.floor(Math.random()*palette.length)];
+    }
+    tick(){
+      const dx=this.x-mouse.x,dy=this.y-mouse.y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<110){this.vx+=dx/d*.055;this.vy+=dy/d*.055;}
+      this.x+=this.vx;this.y+=this.vy;
+      if(this.y<-4||this.x<-4||this.x>W+4)this.reset(false);
+    }
+    draw(){cx.globalAlpha=this.a;cx.fillStyle=this.c;cx.beginPath();cx.arc(this.x,this.y,this.r,0,6.28);cx.fill();}
+  }
+  const init=()=>{parts=[];for(let i=0;i<180;i++)parts.push(new P());};
+  const frame=()=>{
+    cx.clearRect(0,0,W,H);
+    parts.forEach(p=>p.tick());
+    for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){
+      const dx=parts[i].x-parts[j].x,dy=parts[i].y-parts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<115){cx.globalAlpha=(1-d/115)*.07;cx.strokeStyle=parts[i].c;cx.lineWidth=.5;cx.beginPath();cx.moveTo(parts[i].x,parts[i].y);cx.lineTo(parts[j].x,parts[j].y);cx.stroke();}
+    }
+    cx.globalAlpha=1;parts.forEach(p=>p.draw());requestAnimationFrame(frame);
+  };
+  resize();init();frame();
+  window.addEventListener('resize',()=>{resize();init();});
+  document.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
+})();
+
+/* ════════════════════════════════════
+   CURSOR
+════════════════════════════════════ */
+(function(){
+  const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+  (function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+  const hIn=()=>{cur.style.width='4px';cur.style.height='4px';cur.style.background='var(--cyan)';ring.style.width='54px';ring.style.height='54px';ring.style.borderColor='var(--cyan)';};
+  const hOut=()=>{cur.style.width='8px';cur.style.height='8px';cur.style.background='var(--violet)';ring.style.width='34px';ring.style.height='34px';ring.style.borderColor='rgba(157,111,255,.5)';};
+  document.querySelectorAll('a,.a-card,.i-card,.cnt,#modal-close').forEach(el=>{el.addEventListener('mouseenter',hIn);el.addEventListener('mouseleave',hOut);});
+})();
+
+/* ════════════════════════════════════
+   RIPPLE ON CLICK
+════════════════════════════════════ */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('.a-card,.i-card,.cnt');
+  if(!el)return;
+  const r=el.getBoundingClientRect(),rip=document.createElement('div');
+  rip.className='ripple';
+  const size=Math.max(r.width,r.height)*1.5;
+  rip.style.cssText=`width:${size}px;height:${size}px;left:${e.clientX-r.left-size/2}px;top:${e.clientY-r.top-size/2}px;`;
+  el.style.position='relative';el.appendChild(rip);
+  setTimeout(()=>rip.remove(),700);
+});
+
+/* ════════════════════════════════════
+   TEXT SCRAMBLE
+════════════════════════════════════ */
+const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ·—0123456789';
+function scramble(el,dur=900){
+  const final=el.textContent;let f=0,tot=Math.ceil(dur/36);
+  const iv=setInterval(()=>{
+    f++;const p=f/tot;
+    el.textContent=final.split('').map((ch,i)=>i<Math.floor(p*final.length)?ch:ch===' '?' ':chars[Math.floor(Math.random()*chars.length)]).join('');
+    if(f>=tot){el.textContent=final;clearInterval(iv);}
+  },36);
+}
+
+/* ════════════════════════════════════
+   LOADER
+════════════════════════════════════ */
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('gone'),1700));
+
+/* ════════════════════════════════════
+   NAV
+════════════════════════════════════ */
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>70));
+
+/* ════════════════════════════════════
+   PARALLAX
+════════════════════════════════════ */
+(function(){
+  const yr=document.querySelector('.hero-yr');
+  window.addEventListener('scroll',()=>yr.style.transform=`translate(-50%,calc(-50% + ${scrollY*.28}px))`);
+})();
+
+/* ════════════════════════════════════
+   MOUSE GLOW ON INTRO CARDS
+════════════════════════════════════ */
+document.querySelectorAll('.i-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    card.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+    card.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+  });
+});
+
+/* ════════════════════════════════════
+   INTERSECTION OBSERVER
+════════════════════════════════════ */
+(function(){
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(!e.isIntersecting)return;
+      setTimeout(()=>{
+        e.target.classList.add('in');
+        if(e.target.classList.contains('s-tag'))scramble(e.target,900);
+      },+e.target.dataset.d||0);
+    });
+  },{threshold:.08});
+  document.querySelectorAll('.rev').forEach(el=>io.observe(el));
+  document.querySelectorAll('.i-card').forEach(el=>{el.classList.add('rev');io.observe(el);});
+  document.querySelectorAll('.a-card').forEach((el,i)=>{el.dataset.d=(i%4)*80;el.classList.add('rev');io.observe(el);});
+  document.querySelectorAll('.con-block').forEach((el,i)=>{el.dataset.d=i*120;io.observe(el);});
+})();
+
+/* ════════════════════════════════════
+   ANIMATED COUNTERS
+════════════════════════════════════ */
+(function(){
+  let done=false;
+  const io=new IntersectionObserver(entries=>{
+    if(!entries[0].isIntersecting||done)return;
+    done=true;
+    document.querySelectorAll('.cnt-num').forEach(el=>{
+      const target=+el.dataset.target,isY=!!el.dataset.year;
+      let cur=isY?target-4:0;
+      const iv=setInterval(()=>{cur++;el.textContent=cur;if(cur>=target){el.textContent=target;clearInterval(iv);}},isY?72:48);
+    });
+  },{threshold:.5});
+  const row=document.querySelector('.count-row');if(row)io.observe(row);
+})();
+</script>
+</body>
+</html>
